@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Dia dos Namorados</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Pangolin&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f7b2c2 0%, #ffe4e8 100%);
+            font-family: 'Pangolin', cursive;
+            position: relative;
+            overflow-x: hidden;
+            cursor: pointer;
+            transition: background 0.8s ease;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            opacity: .2;
+            background-image: radial-gradient(circle at 20px 20px, #d88fa0 3px, transparent 3px);
+            background-size: 60px 60px;
+            transition: background 0.8s ease;
+        }
+
+        /* --- CONFIGURAÇÃO DO MODO NOITE --- */
+        body.night-mode {
+            background: linear-gradient(135deg, #2b1023 0%, #0f051d 100%);
+        }
+        body.night-mode::before {
+            background-image: radial-gradient(circle at 20px 20px, #63335e 3px, transparent 3px);
+        }
+        body.night-mode .card {
+            background: #1c1424;
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(147, 51, 234, 0.2);
+        }
+        body.night-mode h1 { color: #fdf0f3; text-shadow: 0 3px 0 #4a1d40; }
+        body.night-mode .message { color: #dfd3e3; }
+        body.night-mode .jp { color: #b6709b; }
+        body.night-mode .clock-box { background: rgba(255, 255, 255, 0.05); border-color: rgba(182, 112, 155, 0.3); }
+        body.night-mode .clock-label { color: #b6709b; }
+        body.night-mode .clock-time { color: #fdf0f3; }
+        body.night-mode .music-btn, body.night-mode .theme-btn {
+            background: rgba(28, 20, 36, 0.8);
+            border-color: #b6709b;
+            color: #b6709b;
+        }
+
+        /* Botões Flutuantes */
+        .theme-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #d88fa0;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .theme-btn:hover { transform: scale(1.1); }
+
+        .music-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #d88fa0;
+            border-radius: 25px;
+            padding: 10px 18px;
+            font-family: 'Pangolin', cursive;
+            font-size: 16px;
+            color: #d88fa0;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(216, 143, 160, 0.2);
+        }
+        .music-btn:hover { transform: scale(1.05) translateY(-2px); }
+
+        .click-instruction {
+            position: absolute;
+            top: 5vh;
+            color: #d88fa0;
+            font-size: 22px;
+            animation: pulseText 2s infinite;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        /* Estrutura do Cartão */
+        .card {
+            width: 880px;
+            max-width: 92vw;
+            background: #fdf0f3;
+            border-radius: 40px;
+            padding: 40px 50px 40px;
+            border: 5px solid rgba(255,255,255,.6);
+            box-shadow: 0 15px 35px rgba(216, 143, 160, 0.3), inset 0 0 20px rgba(255, 182, 193, 0.4);
+            text-align: center;
+            position: relative;
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.5s ease, background 0.8s ease;
+            animation: cardEntrance 1s ease-out;
+            z-index: 10;
+            backdrop-filter: blur(2px);
+        }
+
+        .card:hover {
+            transform: rotate(-0.5deg) scale(1.01);
+        }
+
+        .character {
+            width: 240px;
+            display: block;
+            margin: 0 auto 10px;
+            animation: floatAndBreathe 4s ease-in-out infinite;
+            cursor: cell; /* Mostra que a mascote é clicável para o easter egg */
+            transition: transform 0.2s ease;
+        }
+
+        /* Animação do Pulo do Easter Egg */
+        .character.jump {
+            animation: none;
+            animation: mascotJump 0.5s ease-out;
+        }
+
+        .jp {
+            font-size: 30px;
+            color: #d88fa0;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-size: 50px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #333;
+            margin-bottom: 25px;
+            text-shadow: 0 3px 0 rgba(255,255,255, 0.8);
+        }
+
+        .message {
+            font-size: 24px;
+            color: #555;
+            line-height: 1.6;
+            max-width: 650px;
+            margin: 0 auto 30px auto;
+            min-height: 80px; /* Evita que o cartão mude de tamanho enquanto digita */
+        }
+
+        .heart {
+            font-size: 45px;
+            animation: pulse 1.5s infinite;
+            display: inline-block;
+            margin-bottom: 25px;
+        }
+
+        /* --- SISTEMA DE RELÓGIOS --- */
+        .clocks-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 15px;
+            padding-top: 20px;
+            border-top: 2px dashed rgba(216, 143, 160, 0.2);
+        }
+
+        .clock-box {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 8px 15px;
+            border-radius: 15px;
+            border: 1px solid rgba(216, 143, 160, 0.2);
+            min-width: 140px;
+        }
+
+        .clock-label {
+            display: block;
+            font-size: 14px;
+            color: #d88fa0;
+            margin-bottom: 2px;
+            font-weight: bold;
+        }
+
+        .clock-time {
+            font-size: 20px;
+            color: #333;
+            font-variant-numeric: tabular-nums; /* Mantém os números alinhados fixos */
+        }
+
+        .clock-divider {
+            font-size: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        /* --- DESIGN DA POLAROID SECRETA --- */
+        .secret-box {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 1s ease-in-out;
+            display: flex;
+            justify-content: center;
+        }
+
+        .secret-box.show {
+            max-height: 500px;
+            margin-bottom: 20px;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 15px 15px 25px 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-radius: 4px;
+            transform: rotate(-2deg);
+            max-width: 320px;
+            animation: cardEntrance 0.8s ease-out;
+        }
+
+        .polaroid-photo {
+            width: 100%;
+            height: 200px;
+            background: #ffeef1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            border-radius: 2px;
+            border: 1px solid rgba(0,0,0,0.05);
+            /* DICA: Quando tiver uma foto de vocês, troque o background por: */
+            background-image: url('nos.jpg'); background-size: cover; 
+        }
+		
+		/* --- EFEITO DE LOCALIZAÇÃO (RADAR PING) --- */
+        .live-ping {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+            position: relative;
+        }
+
+        /* Cor do ping do Brasil (Verde) */
+        .br-ping { background-color: #2ed573; }
+        .br-ping::after { border-color: #2ed573; }
+
+        /* Cor do ping do Japão (Vermelho/Rosa) */
+        .jp-ping { background-color: #ff4757; }
+        .jp-ping::after { border-color: #ff4757; }
+
+        .live-ping::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            animation: radarPulse 1.5s infinite ease-out;
+        }
+
+        /* --- ROTA DE VOO (AVIÃOZINHO) --- */
+        .flight-path {
+            flex-grow: 1;
+            max-width: 120px; /* Largura da linha tracejada */
+            height: 2px;
+            border-bottom: 2px dashed rgba(216, 143, 160, 0.5);
+            position: relative;
+            margin: 0 15px;
+        }
+
+        .airplane {
+            position: absolute;
+            top: -14px;
+            left: 0;
+            font-size: 20px;
+            animation: flyPath 8s infinite linear;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+        }
+
+        /* Animação do Radar */
+        @keyframes radarPulse {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        /* Animação do Avião */
+        @keyframes flyPath {
+            0% { left: -10px; opacity: 0; transform: translateY(0); }
+            10% { opacity: 1; transform: translateY(-5px); } /* Sobe um pouco */
+            50% { transform: translateY(-8px); } /* Ponto mais alto do voo */
+            90% { opacity: 1; transform: translateY(-2px); }
+            100% { left: 100%; opacity: 0; transform: translateY(0); }
+        }
+
+        .polaroid-text {
+            margin-top: 15px;
+            font-size: 18px;
+            color: #444;
+            line-height: 1.4;
+        }
+
+        /* Cenário de Partículas */
+        .floating-hearts {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .floating-hearts span {
+            position: absolute;
+            bottom: -100px;
+            animation: rise linear infinite;
+        }
+
+        .click-burst {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 24px;
+            animation: burstAnim 1s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+
+        /* Animações Teatrais */
+        @keyframes floatAndBreathe {
+            0%, 100% { transform: translateY(0px) rotate(-2deg) scale(1); }
+            50% { transform: translateY(-12px) rotate(2deg) scale(1.03); }
+        }
+
+        @keyframes mascotJump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-35px) scaleY(1.05); }
+            50% { transform: translateY(-35px) rotate(15deg); }
+            80% { transform: translateY(0) scaleY(0.85); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.03); }
+        }
+
+        @keyframes rise {
+            from { transform: translateY(0) rotate(0deg); opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            to { transform: translateY(-130vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: translateY(40px) scale(.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes burstAnim {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(var(--rot)); opacity: 0; }
+        }
+
+        @media(max-width: 768px) {
+            .card { padding: 30px 20px; }
+            h1 { font-size: 34px; margin-bottom: 15px; }
+            .message { font-size: 18px; min-height: 110px; }
+            .character { width: 170px; }
+            .jp { font-size: 24px; }
+            .clocks-container { gap: 10px; }
+            .clock-box { min-width: 110px; padding: 5px 10px; }
+            .clock-time { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
+
+    <button id="themeToggle" class="theme-btn">🌙</button>
+
+    <div class="click-instruction">✨ Clique na tela para abrir ✨</div>
+
+    <div class="floating-hearts"></div>
+
+    <div class="card">
+        <img src="./chiikawa.png" class="character" id="chiikawa" alt="Chiikawa">
+        <div class="jp">愛してる</div>
+        
+        <h1>✨ Feliz Dia dos Namorados, ✨<br>Amorzinho!</h1>
+        
+        <div class="message" id="typewriterMessage"></div>
+        
+        <div class="heart">💖</div>
+
+        <div id="secretBox" class="secret-box">
+            <div class="polaroid">
+                <div class="polaroid-photo"></div>
+                <div class="polaroid-text"> Você é a minha melhor companhia, te quero comigo para sempre!! 🥺❤️ </div>
+            </div>
+        </div>
+		
+		
+
+        <div class="clocks-container">
+            <div class="clock-box">
+                <span class="clock-label">
+                    <span class="live-ping br-ping"></span> Brasília 🇧🇷
+                </span>
+                <span id="clockBrl" class="clock-time">00:00:00</span>
+            </div>
+            
+            <div class="flight-path">
+                <span class="airplane">✈️</span>
+            </div>
+            
+            <div class="clock-box">
+                <span class="clock-label">
+                    <span class="live-ping jp-ping"></span> Fukui 🇯🇵
+                </span>
+                <span id="clockJp" class="clock-time">00:00:00</span>
+            </div>
+        </div>
+
+    <button id="musicToggle" class="music-btn">🎵 Música: Ligada</button>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        const instruction = document.querySelector('.click-instruction');
+        const musicBtn = document.getElementById('musicToggle');
+        const themeBtn = document.getElementById('themeToggle');
+        const heartsContainer = document.querySelector('.floating-hearts');
+        const typewriterElement = document.getElementById('typewriterMessage');
+        const chiikawa = document.getElementById('chiikawa');
+        const secretBox = document.getElementById('secretBox');
+
+        let isMusicPlaying = false;
+        let isNightMode = false;
+        let typewriterStarted = false;
+        let chiikawaClicks = 0;
+        
+        bgMusic.volume = 0.25;
+
+        // --- 1. CONFIGURAÇÃO DE MÁQUINA DE ESCREVER ---
+        const textoMensagem = "Nem mesmo a maior distância do mundo\nfaria o meu coração te esquecer.\nTe amo muito, princesa! ❤️";
+        let textIndex = 0;
+
+        function executarTypewriter() {
+            if (textIndex < textoMensagem.length) {
+                let char = textoMensagem.charAt(textIndex);
+                if (char === '\n') {
+                    typewriterElement.innerHTML += '<br>';
+                } else {
+                    typewriterElement.innerHTML += char;
+                }
+                textIndex++;
+                setTimeout(executarTypewriter, 50); // Velocidade da digitação (50ms por letra)
+            }
+        }
+
+        // --- 2. CONTROLE DOS RELÓGIOS (BRASÍLIA X JAPÃO) ---
+        function atualizarRelogios() {
+            const agora = new Date();
+            
+            // Força a formatação baseada no timezone correto de cada ponta do globo
+            const formatoBrl = { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const formatoJp = { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            
+            document.getElementById('clockBrl').textContent = new Intl.DateTimeFormat('pt-BR', formatoBrl).format(agora);
+            document.getElementById('clockJp').textContent = new Intl.DateTimeFormat('pt-BR', formatoJp).format(agora);
+        }
+        setInterval(atualizarRelogios, 1000);
+        atualizarRelogios(); // Executa imediatamente ao abrir
+
+        // --- 3. EASTER EGG DA CHIIKAWA (3 CLIQUES) ---
+        chiikawa.addEventListener('click', (e) => {
+            e.stopPropagation(); // Evita ativar cliques do fundo
+            chiikawaClicks++;
+
+            if (chiikawaClicks === 3) {
+                chiikawa.classList.add('jump');
+                
+                // Abre a mensagem/Polaroid com delay dramático
+                setTimeout(() => {
+                    secretBox.classList.toggle('show');
+                    // Scroll suave para revelar a surpresa caso esteja em celular pequeno
+                    if(secretBox.classList.contains('show')){
+                        secretBox.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 300);
+
+                // Remove a classe para permitir reativar a animação depois
+                setTimeout(() => { chiikawa.classList.remove('jump'); }, 700);
+                chiikawaClicks = 0;
+            }
+        });
+
+        // --- 4. ALTERNADOR DE TEMA DINÂMICO (DIA X NOITE) ---
+        themeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.body.classList.toggle('night-mode');
+            isNightMode = document.body.classList.contains('night-mode');
+            themeBtn.textContent = isNightMode ? '☀️' : '🌙';
+            
+            // Recria as partículas flutuantes instantaneamente para combinar com o tema novo
+            gerarElementosFlutuantes();
+        });
+
+        // --- 5. ENGENHARIA DE PARTÍCULAS DO AMBIENTE ---
+        function gerarElementosFlutuantes() {
+            heartsContainer.innerHTML = ''; // Limpa os antigos
+            
+            // Muda os símbolos com base no tema escolhido
+            const simbolos = isNightMode ? ['⭐', '✨', '🌙', '🌟'] : ['♡', '♥', '✨', '🌸', '💮'];
+            const cores = isNightMode ? ['#fff', '#ffd700', '#e0aaff', '#ffc2d1'] : ['rgba(255,255,255,.8)', 'rgba(255,230,235,.9)', 'rgba(255,182,193,.7)'];
+
+            for (let i = 0; i < 55; i++) {
+                const element = document.createElement('span');
+                element.textContent = simbolos[Math.floor(Math.random() * simbolos.length)];
+                element.style.color = cores[Math.floor(Math.random() * cores.length)];
+                
+                const size = Math.random() * 22 + 12; 
+                const left = Math.random() * 100; 
+                const duration = Math.random() * 10 + 7; 
+                const delay = Math.random() * 15; 
+
+                element.style.fontSize = `${size}px`;
+                element.style.left = `${left}%`;
+                element.style.animationDuration = `${duration}s`;
+                element.style.animationDelay = `-${delay}s`; 
+
+                heartsContainer.appendChild(element);
+            }
+        }
+        gerarElementosFlutuantes(); // Inicializa na primeira carga
+
+        // --- 6. INTERATIVIDADE GERAL E AUDIO ---
+        musicBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicBtn.textContent = '🎵 Música: Ligada';
+                isMusicPlaying = true;
+                instruction.style.display = 'none';
+                if(!typewriterStarted) { executarTypewriter(); typewriterStarted = true; }
+            } else {
+                bgMusic.pause();
+                musicBtn.textContent = '🔇 Música: Pausada';
+                isMusicPlaying = false;
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            // Gatilho inicial da música + máquina de escrever
+            if (!isMusicPlaying && !typewriterStarted) {
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    instruction.style.display = 'none';
+                    musicBtn.textContent = '🎵 Música: Ligada';
+                }).catch(err => console.log("Áudio aguardando liberação do browser."));
+                
+                executarTypewriter();
+                typewriterStarted = true;
+            }
+
+            // Explosões de partículas ao clicar na tela
+            const emojisExplosao = isNightMode ? ['✨', '⭐', '🌟', '🔮'] : ['💖', '✨', '🌸', '💝'];
+            const quantidade = 6;
+
+            for(let i = 0; i < quantidade; i++) {
+                const burst = document.createElement('div');
+                burst.className = 'click-burst';
+                burst.textContent = emojisExplosao[Math.floor(Math.random() * emojisExplosao.length)];
+                
+                burst.style.left = `${e.clientX - 10}px`;
+                burst.style.top = `${e.clientY - 10}px`;
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 70 + 30;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                const rot = Math.random() * 360;
+
+                burst.style.setProperty('--tx', `${tx}px`);
+                burst.style.setProperty('--ty', `${ty}px`);
+                burst.style.setProperty('--rot', `${rot}deg`);
+
+                document.body.appendChild(burst);
+                setTimeout(() => { burst.remove(); }, 1000);
+            }
+        });
+
+        // Efeito Paralaxe 3D do Card
+        const card = document.querySelector('.card');
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.clientX) / 65;
+            const y = (window.innerHeight / 2 - e.clientY) / 65;
+            card.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            card.style.transform = '';
+        });
+    </script>
+</body>
+</html>
